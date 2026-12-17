@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<title>Streichholz-Mathe · Gleichungen lösen</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172846;--muted:#52647e;--blue:#245add;--line:#dce1e8;--light:#eff5ff;--paper:#faf9f5;--shadow:0 2px 3px #1c2a4310,0 1px 1px #1c2a4305}
+body{margin:0;color:var(--ink);font:500 16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--paper);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer;touch-action:manipulation}
+button{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:650;line-height:1.2;padding:0;transition:background .15s,transform .15s,border-color .15s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #769eff;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1020px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid #e6e5df}
+nav,.heading,.flex,.stats,.brand,.boardtop,.toolbar,.answer,.solution,.actions,.switch,.unit,.legend,.legend span,.entry{display:flex;align-items:center}
+nav{height:74px;justify-content:space-between}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.9px;gap:11px}
+.logo{width:41px;height:44px}
+.stats{gap:23px;font-size:15px;font-weight:650}
+.stats .flex{gap:8px}
+.stats button{border-left:1px solid var(--line);padding-left:23px;height:28px;border-radius:0}
+.stats .ic{width:22px;height:22px}
+.heading{justify-content:space-between;gap:14px;margin:32px 0 21px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3.8vw,38px);line-height:1.2;font-weight:800;letter-spacing:-1.6px}
+.primary,.soft,.outline{border-radius:12px;padding:0 21px;min-height:48px}
+.primary{color:white;background:var(--blue);box-shadow:0 2px 2px #1f4ebb20,inset 0 -2px #0001}
+#new{min-height:50px;font-size:16px}
+#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.level{padding:16px 13px 15px 17px;border-radius:15px;justify-content:flex-start;gap:13px;text-align:left;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);position:relative}
+.level strong{display:block;font-size:17px;font-weight:700}
+.level small{color:var(--muted);font-size:13px;font-weight:500;display:block;margin-top:4px}
+.level[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1.2px var(--blue);background:#eef4ff}
+.level[aria-pressed=true] strong{color:#184dcc}
+.bars{display:flex;align-items:end;gap:3px;height:20px;flex-shrink:0}
+.bars b{width:5px;border-radius:1.6px;background:#dfe4eb}
+.bars b:nth-child(1){height:8px}
+.bars b:nth-child(2){height:12px}
+.bars b:nth-child(3){height:16px}
+.bars b:nth-child(4){height:20px}
+.level:nth-child(1) b:first-child{background:#16996b}
+.level:nth-child(2) b:nth-child(-n+2){background:#2b66ee}
+.level:nth-child(3) b:nth-child(-n+3){background:#ef9229}
+.level:nth-child(4) b{background:#8751cf}
+.tick{display:none;position:absolute;top:12px;right:12px;background:var(--blue);color:white;border-radius:50%;padding:3px}
+.tick .ic{width:12px;height:12px;stroke-width:3}
+[aria-pressed=true] .tick{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow)}
+.exercise{overflow:hidden}
+.paper{position:relative;background-color:#fefeff;background-image:linear-gradient(#7092c51a 1px,transparent 1px),linear-gradient(90deg,#7092c51a 1px,transparent 1px);background-size:26px 26px;background-position:center center;padding:22px 24px 20px}
+.boardtop{justify-content:space-between;position:absolute;top:21px;left:24px;right:24px}
+#task{font-size:15px;font-weight:700;color:var(--muted)}
+.outline,.unit, input,.switch,.actions button{background:white;border:1px solid #cfd7e2;border-radius:11px}
+.outline{min-height:40px;padding:0 14px;gap:6px;box-shadow:0 1px 2px #142b5110;font-size:14px}
+#hint .ic{stroke:#976109;fill:#ffdc63}
+.math{font-family:"Avenir Next",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:650;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;gap:.32em;white-space:nowrap;letter-spacing:-.025em}
+.math i{font:italic 700 1.14em/1 Georgia,serif;color:#2056cf;letter-spacing:0}
+.math .term{display:inline-flex;align-items:center;gap:.035em}
+#equation{display:flex;width:fit-content;margin:6px auto 0;font-size:44px;min-height:1.6em}
+#model{display:flex;align-items:center;justify-content:center;min-height:175px;margin:6px auto 10px;gap:.35em;user-select:none;-webkit-user-select:none}
+.side{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:.28em}
+.sign{flex-shrink:0;font:600 .47em/1 system-ui;min-width:.7em;text-align:center;letter-spacing:0}
+.sign.eq{font-size:.54em}
+.pieces{position:relative;min-width:.45em;border-radius:.1em;padding:0;flex-shrink:0;font:inherit;min-height:44px}
+.pieces::after{content:"";position:absolute;top:0;bottom:0;min-width:36px;left:50%;transform:translateX(-50%);width:100%}
+.pieces svg{overflow:visible;pointer-events:none}
+.pieces:disabled{opacity:1}
+.pieces .count{display:flex;align-items:center;font-size:.31em;font-weight:700;margin-right:.25em;gap:.18em}
+.legend{justify-content:center;gap:17px;color:var(--muted);font-size:14px;font-weight:550;min-height:30px}
+.legend span{gap:6px}
+.legend em{font-size:17px;font-family:Georgia,serif;font-weight:700}
+.legend .sep{width:1px;height:17px;background:#cdd5e2}
+.legend svg{height:24px;width:19px}
+#note{margin:10px auto 0;max-width:680px;text-align:center;font-size:14px;color:#294a83;background:#edf4ff;padding:7px 10px;border-radius:9px}
+#note.warn{color:#923d16;background:#fff3dc}
+.toolbar{border-top:1px solid var(--line);padding:19px 24px;gap:15px}
+h2{font-size:18px;font-weight:750;letter-spacing:-.4px}
+.toolbar h2{margin-right:auto}
+.switch{padding:3px;gap:2px;background:#f6f8fc}
+.switch button,.actions button{height:39px;width:43px;font-size:23px;border-radius:8px;font-weight:600}
+.switch button[aria-pressed=true]{background:var(--blue);color:white;box-shadow:var(--shadow)}
+.unit{height:47px;overflow:hidden}
+input{height:47px;width:108px;text-align:center;font-size:18px;font-weight:600;padding:0 5px}
+.unit input{height:100%;width:73px;border:none;border-radius:10px 0 0 10px}
+.unit:focus-within{box-shadow:0 0 0 2px #769eff}
+.unit input:focus-visible,.unit select:focus-visible{outline:none;background:#eef5ff}
+select{appearance:none;background:transparent;border:none;height:30px;padding:0 32px 0 13px;font-size:15px;font-weight:600}
+.choice{position:relative;border-left:1px solid var(--line)}
+.choice svg{position:absolute;right:10px;top:6px;width:16px;pointer-events:none}
+.soft{background:#e8f0ff;color:#194fcf;min-height:47px}
+.actions{gap:8px;margin-left:auto}
+.actions button{width:45px;height:46px;border-radius:11px}
+.solution{justify-content:space-between;padding:20px 24px;margin-top:18px;gap:16px;flex-wrap:wrap}
+.answer{gap:23px}
+.entry{gap:12px}
+.entry .math{font-size:24px}
+.solution .primary{min-width:134px}
+#history{font-size:15px;color:var(--muted);min-height:42px}
+#feedback{width:100%;border-radius:12px;padding:14px 16px;background:#fff4e0;color:#894811;font-size:15px;overflow-wrap:anywhere}
+#feedback.good{color:#126242;background:#e6f8ed}
+#feedback b{display:block;font-size:17px}
+#feedback .math{white-space:normal;flex-wrap:wrap;font-size:17px}
+#mental{grid-column:1/-1;width:100%;border-radius:14px;padding:17px;background:#eef4ff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+#mental p{font-size:14px;margin-top:3px}
+#mental .product{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+#fact{font-size:26px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+#product{width:85px}
+#mentalResult{width:100%;font-weight:650;font-size:15px}
+#mentalResult.error{color:#a33b13}
+#mentalResult.correct{color:#126242}
+@media(max-width:540px){
+#mental{padding:14px}
+#mental .product{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%;gap:10px}
+#mental button{grid-column:1/-1;width:100%}
+#product{width:100%}
+}
+#historyPanel{width:100%;border-top:1px solid var(--line);padding-top:12px}
+.step{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px;font-size:18px}
+.step:nth-child(odd){background:#f5f8fe;border-radius:9px}
+.step .math{flex-wrap:wrap}
+.step small{color:var(--blue);font-size:16px;flex-shrink:0}
+#historyPanel p{color:var(--muted);font-size:14px}
+footer{padding:17px 0 30px;text-align:center;font-size:14px;color:var(--muted)}
+dialog{border:none;color:var(--ink);width:min(490px,92vw);border-radius:22px;padding:26px;box-shadow:0 22px 80px #0e223844;max-height:85dvh}
+dialog::backdrop{background:#15294960;backdrop-filter:blur(3px)}
+dialog h2{font-size:24px}
+dialog .flex{justify-content:space-between;margin-bottom:15px}
+#close{height:40px;width:40px;border-radius:50%;background:#eef2f8}
+dialog p{margin:12px 0}
+dialog .primary{margin-top:10px;width:100%}
+dialog ol{padding-left:22px}
+dialog li{padding-left:5px;margin:12px 0}
+dialog li::marker{font-weight:bold;color:var(--blue)}
+[hidden]{display:none!important}
+@media(hover:hover){
+.primary:hover{background:#1647be}
+.soft:hover,.outline:hover,.actions button:enabled:hover,.switch button[aria-pressed=false]:hover,.level[aria-pressed=false]:hover{background:#f1f5ff;border-color:#95b4f4}
+.pieces:enabled:hover{background:#dae8ff85;outline:2px dashed #7399eb}
+#history:hover,.stats button:hover{color:var(--blue)}
+}
+@media(prefers-reduced-motion:no-preference){
+.arrive .pieces svg{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.3;transform:translateY(-5px)}to{opacity:1;transform:none}}
+}
+@media(max-width:1000px){
+.wrap{width:95%}
+.level{padding:15px 11px;gap:9px}
+.level small{font-size:12px}
+.toolbar{padding:15px;gap:10px}
+.toolbar h2{font-size:16px}
+.switch button{width:37px}
+.actions button{width:40px}
+.unit input{width:62px}
+.soft{padding:0 14px}
+}
+@media(max-width:850px){
+#levels{gap:8px}
+.level{align-items:flex-start}
+.level small{max-width:128px}
+.bars{transform:scale(.85)}
+.tick{right:7px;top:8px}
+.toolbar{display:grid;grid-template-columns:1fr auto auto}
+.toolbar h2{grid-column:1/3}
+.actions{grid-column:3;grid-row:1}
+.actions button{border:0;height:36px;width:40px}
+.switch{justify-content:space-around}
+.switch button{flex:1}
+.solution{gap:10px;padding:14px 18px}
+.answer{gap:14px}
+.entry{gap:9px}
+}
+@media(max-width:700px){
+.wrap{width:calc(100% - 28px)}
+nav{height:58px}
+.logo{width:31px;height:35px}
+.brand{font-size:18px;gap:6px;letter-spacing:-.7px}
+.stats{gap:10px;font-size:13px}
+.stats .flex{gap:4px}
+.stats button{padding-left:10px;border:0;height:42px}
+.stats button span{display:none}
+.heading{margin:21px 0 13px}
+h1{font-size:26px;letter-spacing:-1px}
+#levels{grid-template-columns:repeat(2,1fr);margin:0}
+.level{align-items:center;padding:11px;gap:8px;border-radius:12px}
+.level strong{font-size:15px}
+.level small{font-size:11.5px;max-width:none;margin-top:2px}
+.tick{padding:2px}
+.tick .ic{width:10px;height:10px}
+#new{width:100%;margin:12px 0 16px;min-height:46px}
+.intro{display:flex;flex-direction:column}
+.heading{display:contents}
+h1{order:1;margin:17px 0 12px}
+#levels{order:2}
+#new{order:3}
+.card{border-radius:16px}
+.paper{padding:13px 10px 14px;background-size:21px 21px}
+.boardtop{position:static;margin:0 3px}
+#task{font-size:13px}
+#hint{min-height:34px;padding:0 10px;font-size:13px}
+#hint .ic{width:18px}
+#equation{margin:0 auto 4px;font-size:32px}
+#model{min-height:115px;margin:0 auto 8px;gap:.21em}
+.side{gap:.15em}
+#model.stacked .side{flex-direction:column;gap:.045em}
+#model.stacked .sign:not(.eq){font-size:.36em}
+.legend{font-size:12px;gap:11px;flex-wrap:wrap;row-gap:5px}
+.legend svg{height:21px}
+.legend .sep{height:14px}
+.legend .tiptext{width:100%;justify-content:center}
+.legend .end{display:none}
+.toolbar{grid-template-columns:1fr auto;padding:7px 13px 14px;gap:8px}
+.toolbar h2{grid-column:1}
+.actions{grid-column:2;gap:0}
+.switch{grid-column:1/-1}
+.switch button{height:36px}
+.unit{height:44px}
+.choice{flex:1}
+select{width:100%;padding-left:10px}
+.unit input{width:36%}
+.soft{min-height:44px;font-size:15px}
+.solution{margin-top:12px;padding:13px;gap:9px;display:grid;grid-template-columns:1fr auto}
+.answer{display:contents}
+.solution h2{font-size:16px}
+#history{grid-column:2;grid-row:1;min-height:36px;font-size:14px}
+.entry,#feedback,#historyPanel{grid-column:1/-1}
+.entry input{flex:1;width:70px;height:44px}
+.solution .primary{min-width:0;min-height:44px;padding:0 15px}
+footer{font-size:12px}
+dialog{padding:20px;font-size:15px}
+}
+@media(max-width:400px){
+.bars{gap:2px;transform:none;height:17px}
+.bars b{width:3.5px}
+.level{padding:10px 8px;gap:7px}
+.level small{font-size:10.7px}
+.stats{gap:4px}
+.brand{font-size:16px}
+.stats .ic{width:19px}
+select{font-size:14px;padding-right:22px;padding-left:7px}.unit input{width:34%}
+.choice svg{right:5px}
+}
+@media(max-width:350px){
+.level .bars{display:none}
+.toolbar,.solution{padding-left:9px;padding-right:9px}
+.soft{padding:0 9px}select{font-size:13px}.unit input{width:31%}
+.stats{font-size:12px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id="check" d="m5 12 4 4L20 5"/>
+<g id="shuffle"><path d="M3 6h2c6 0 7 12 13 12h3m-4-4 4 4-4 4M3 18h2c2.4 0 3.8-2.2 4.7-3.4M14.4 9C16 6.5 17 6 19 6h2m-4-4 4 4-4 4"/></g>
+<g id="book"><path d="M3 5a12 12 0 0 1 9 1 12 12 0 0 1 9-1v15a12 12 0 0 0-9 1 12 12 0 0 0-9-1zM12 6v15"/></g>
+<g id="bulb"><path d="M9 17c0-3-4-4-4-9a7 7 0 1 1 14 0c0 5-4 6-4 9z"/><path d="M10 20h4m-3 3h2"/></g>
+<g id="cup" stroke="#ad6504" stroke-width="1.6"><path d="M6 4H2c0 6 2 7 6 7m10-7h4c0 6-2 7-6 7M12 14v5"/><path d="M6 2h12q0 12-6 12T6 2Zm2 17h8l1 3H7z" fill="#ffbf31"/></g>
+<linearGradient id="wood"><stop stop-color="#b66a24"/><stop offset=".18" stop-color="#e6a14a"/><stop offset=".35" stop-color="#ffdc8d"/><stop offset=".75" stop-color="#f8c46b"/><stop offset="1" stop-color="#c7802b"/></linearGradient>
+<radialGradient id="head" cx=".35" cy=".25" r=".78"><stop stop-color="#ff8054"/><stop offset=".38" stop-color="#ef482e"/><stop offset=".8" stop-color="#d72a1e"/><stop offset="1" stop-color="#ab2019"/></radialGradient>
+<linearGradient id="label" x2="1" y2="1"><stop stop-color="#427bfb"/><stop offset=".48" stop-color="#2559dc"/><stop offset="1" stop-color="#1643b4"/></linearGradient>
+<linearGradient id="cardboard" x2="0" y2="1"><stop stop-color="#fff5d5"/><stop offset="1" stop-color="#f0cd89"/></linearGradient>
+<pattern id="dots" width="4" height="6" patternUnits="userSpaceOnUse"><rect width="4" height="6" fill="#884432"/><path d="M0 0 4 6M4 0 0 6" stroke="#e2a271" stroke-width=".65"/></pattern>
+<g id="stick">
+<rect x="3.3" y="12" width="7.4" height="87.5" rx="1.25" fill="url(#wood)" stroke="#ae6729" stroke-width=".65"/>
+<path d="M5 46v42m3-63v31" stroke="#bc6a20" stroke-width=".55" opacity=".55"/>
+<path d="M7 .6C2 .6.9 6 .9 11c0 6 2.6 8.3 6.1 8.3s6.3-2.3 6.3-8.3C13.3 6 12 .6 7 .6Z" fill="url(#head)" stroke="#a72f21" stroke-width=".8"/>
+<path d="M4.1 8q.4-4 3-4.3" stroke="#ffaf81" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+</g>
+<g id="box">
+<path d="M2 9 12 2h58l-9 7z" fill="#ffebbc" stroke="#9e6124" stroke-linejoin="round"/>
+<path d="M61 9 70 2v88l-9 8z" fill="#d89e53" stroke="#955123" stroke-linejoin="round"/>
+<path d="M62.5 14 69 9v76l-6.5 6z" fill="url(#dots)"/>
+<rect x="1.5" y="9" width="60" height="89" rx="2" fill="url(#cardboard)" stroke="#a5692c" stroke-width="1.3"/>
+<rect x="4" y="12" width="55" height="83" rx="1" fill="url(#label)"/>
+<path d="M11 16h41q0 4 4 4v67q-4 0-4 4H11q0-4-4-4V20q4 0 4-4Z" fill="none" stroke="#ffdf94" stroke-width="1.1"/>
+<path d="M15 27h10m13 0h10M15 80h10m13 0h10" stroke="#ffde8a" stroke-width="1.4"/>
+<path d="m31.5 21 1.6 4.4 4.4 1.6-4.4 1.5-1.6 4.5-1.6-4.5-4.4-1.5 4.4-1.6Zm0 53 1.6 4.4 4.4 1.6-4.4 1.5-1.6 4.5-1.6-4.5-4.4-1.5 4.4-1.6Z" fill="#ffda79"/>
+<text x="31.5" y="66" text-anchor="middle" fill="#fff9e6" style="font:italic 700 51px Georgia,serif">x</text>
+</g>
+</defs>
+</svg>
+<header>
+<nav class="wrap" aria-label="Übersicht">
+<div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#stick" transform="translate(72 -1) rotate(37) scale(1.46 1.12)"/><use href="#stick" transform="translate(11 10) rotate(-35) scale(1.46 1.12)"/></svg>Streichholz-Mathe</div>
+<div class="stats"><div class="flex"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#cup"/></svg><span id="score">0 gelöst</span></div>
+<button id="help" aria-label="So geht’s"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.7C12 12.4 12 13 12 14m0 3h.01"/></svg><span>So geht’s</span></button></div>
+</nav>
+</header>
+<main class="wrap">
+<div class="intro">
+<div class="heading"><h1>Gleichungen lösen</h1>
+<button id="new" class="primary"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#shuffle"/></svg>Gleichung erstellen</button></div>
+<div id="levels" role="group" aria-label="Schwierigkeit auswählen"></div>
+</div>
+<section class="card exercise" aria-label="Aktuelle Gleichung">
+<div class="paper">
+<div class="boardtop"><div id="task"></div>
+<button class="outline" id="hint"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#bulb"/></svg>Tipp</button></div>
+<div id="equation" class="math" aria-live="polite"></div>
+<div id="model" role="group" aria-label="Streichholzmodell"></div>
+<div class="legend">
+<span><svg viewBox="0 0 72 100" aria-hidden="true"><use href="#box"/></svg> = <em>x</em></span>
+<i class="sep"></i>
+<span><svg viewBox="-25 0 65 100" aria-hidden="true"><use href="#stick" transform="rotate(24 7 50)"/></svg> = 1</span>
+<i class="sep end"></i><span class="tiptext" id="instruction"></span>
+</div>
+<div id="note" role="status" hidden></div>
+</div>
+<form id="operation" class="toolbar">
+<h2>Auf beiden Seiten</h2>
+<div class="switch" role="group" aria-label="Rechenzeichen">
+<button type="button" aria-label="Addieren" aria-pressed="false" data-op="+">+</button>
+<button type="button" aria-label="Subtrahieren" aria-pressed="true" data-op="−">−</button>
+<button type="button" aria-label="Multiplizieren" aria-pressed="false" data-op="·">·</button>
+<button type="button" aria-label="Dividieren" aria-pressed="false" data-op=":">:</button>
+</div>
+<div class="unit">
+<input id="amount" value="1" autocomplete="off" inputmode="text" aria-label="Zahl für den Rechenschritt" maxlength="12" spellcheck="false">
+<span class="choice"><select aria-label="Hölzer oder Schachteln" id="unit"><option value="b">Hölzer</option><option value="a">Schachteln</option></select>
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+</div>
+<button class="soft" type="submit">Anwenden</button>
+<div class="actions">
+<button type="button" id="undo" aria-label="Schritt zurück" title="Schritt zurück"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14 3 8l6-6M3 8h11a6 6 0 0 1 0 12H9"/></svg></button>
+<button type="button" id="reset" aria-label="Aufgabe zurücksetzen" title="Aufgabe zurücksetzen"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .5 6"/></svg></button>
+</div>
+</form>
+</section>
+<section class="solution card" aria-label="Lösung eingeben">
+<form class="answer" id="answer">
+<h2>Deine Lösung</h2><div class="entry"><label class="math" for="value"><i>x</i> =</label>
+<input id="value" enterkeyhint="done" aria-label="Dein Wert für x" placeholder="?" maxlength="18" inputmode="text" autocomplete="off" spellcheck="false">
+<button class="primary" id="checkBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#check"/></svg>Prüfen</button></div>
+</form>
+<button id="history" aria-expanded="false" aria-controls="historyPanel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg><span id="historyText">Rechenweg</span><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="feedback" aria-live="polite" hidden></div>
+<form id="mental" aria-labelledby="mentalTitle" hidden>
+<div><h2 id="mentalTitle">Kopfrechnen · Kleines Einmaleins</h2>
+<p id="mentalGuide">Löse die Malaufgabe für die nächste Gleichung.</p></div>
+<div class="product">
+<label for="product" id="fact"></label>
+<input id="product" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="3" placeholder="?" aria-describedby="mentalResult">
+<button id="testFact" class="primary" type="submit">Prüfen</button>
+<button id="again" class="primary" type="button" hidden>Nächste Gleichung →</button>
+</div>
+<div id="mentalResult" role="status" hidden></div>
+</form>
+<div id="historyPanel" hidden></div>
+</section>
+<footer id="formatHelp">Gib eine ganze Zahl oder eine Dezimalzahl ein, z. B. −2 oder 0,5.</footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+<div class="flex"><h2 id="modalTitle"></h2><button id="close" aria-label="Schließen"><svg class="ic" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<div id="modalBody"></div>
+<button class="primary" id="ok">Weiterrechnen</button>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const levels=[['Leicht','Eine Schachtel'],['Mittel','Mehrere Schachteln'],['Schwer','x auf beiden Seiten'],['Profi','Negative ganze Zahlen']];
+$('levels').innerHTML=levels.map(([label,desc],i)=>`<button class="level" aria-pressed="${i===1}" data-level="${i}"><span class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span><strong>${label}</strong><small>${desc}</small></span><span class="tick"><svg class="ic" viewBox="0 0 24 24"><use href="#check"/></svg></span></button>`).join('');
+// Exakte Arithmetik. Die Grenzen der Eingabe und der Schritte halten alle Produkte im exakten Ganzzahlbereich.
+function gcd(n,d){return d?gcd(d,n%d):Math.abs(n)}
+function q(n,d=1){
+ if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))throw Error('Ungültiger Wert');
+ const k=gcd(n,d)*(d<0?-1:1);
+ return {n:n/k,d:d/k};
+}
+const add=(x,y)=>q(x.n*y.d+y.n*x.d,x.d*y.d), neg=x=>q(-x.n,x.d),sub=(x,y)=>add(x,neg(y)),
+ mul=(x,y)=>q(x.n*y.n,x.d*y.d),div=(x,y)=>q(x.n*y.d,x.d*y.n),
+ eq=(x,y)=>x.n===y.n&&x.d===y.d,abs=x=>q(Math.abs(x.n),x.d),one=q(1);
+function parse(raw){
+ const s=raw.trim().replace(/[−–]/g,'-').replace(/,/g,'.');
+ if(!/^[+-]?(?:\d{1,6}(?:\.\d{1,6})?|\.\d{1,6})$/.test(s))return null;
+ const d=10**((s.split('.')[1]||'').length);
+ const r=q(Math.round(Number(s)*d),d);
+ return Math.abs(r.n)<=1000000?r:null;
+}
+const rand=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1)), pick=a=>a[rand(0,a.length-1)];
+// Eine Lösung vorgeben und die rechte Konstante daraus ableiten. a ≠ c sichert Eindeutigkeit.
+function generate(level){
+ for(;;){
+ let a=1,b,c=0,x;
+ if(level===0){x=q(rand(1,11));b=q(pick([1,1,-1])*rand(1,8))}
+ if(level===1){a=rand(2,5);x=q(rand(1,7));b=q(pick([-1,1,1])*rand(1,8))}
+ if(level===2){a=rand(2,5);c=rand(1,a-1);x=q(rand(-6,7));b=q(rand(-8,8))}
+ if(level===3){
+  a=rand(2,5);
+  c=rand(1,a-1);
+  x=q(-rand(1,10));
+  b=q(-rand(1,8));
+ }
+ const d=add(b,mul(q(a-c),x));
+ if(!b.n||!d.n||Math.abs(d.n/d.d)>15||(level<2&&d.n<1))continue;
+ const e=[q(a),b,q(c),d];
+ if(!recent.includes(JSON.stringify(e)))return {e};
+ }
+}
+const solve=([a,b,c,d])=>div(sub(d,b),sub(a,c));
+function transform(e,op,v,part){
+ if(op==='·'||op===':')return e.map(t=>op==='·'?mul(t,v):div(t,v));
+ return e.map((t,i)=>i%2===(part==='a'?0:1)?add(t,op==='+'?v:neg(v)):t);
+}
+const recent=[];
+let level=1,selected=1,total=0,score=0,solved=false,steps=[],op='−';
+const current=()=>steps[steps.length-1].e;
+function terminates(v){
+ let d=v.d;
+ while(d%2===0)d/=2;
+ while(d%5===0)d/=5;
+ return d===1;
+}
+function fmt(v){
+ return String(v.n/v.d).replace('.',',').replace('-','−');
+}
+function term(v,variable){
+ return (variable&&v.d===1&&Math.abs(v.n)===1?(v.n<0?'−':''):fmt(v))+(variable?'<i>x</i>':'');
+}
+function expression(a,b){
+ let str=a.n?`<span class="term">${term(a,true)}</span>`:'';
+ if(b.n||!a.n)str+=(a.n?(b.n>0?'+':'−'):'')+`<span class="term">${fmt(a.n?abs(b):b)}</span>`;
+ return str;
+}
+const equation=([a,b,c,d])=>expression(a,b)+' = '+expression(c,d);
+function operationText(op,v,part){
+ let arg=term(v,part==='a');
+ return op+' '+(v.n<0?'('+arg+')':arg);
+}
+function next(e){
+ const [a,b,c,d]=e;
+ if(c.n)return [c.n>0?'−':'+',abs(c),'a'];
+ if(b.n)return [b.n>0?'−':'+',abs(b),'b'];
+ if(!eq(a,one))return [':',a,'b'];
+ return null;
+}
+// Das Modell zeigt einzelne Hölzer und Schachteln. Bei langen Dezimalzahlen und großen Mengen steht der Faktor davor.
+function group(v,isBox,narrow){
+ const val=abs(v),type=isBox?'box':'stick';
+ const split=!isBox&&val.d>1&&(10%val.d===0||val.d===4)&&val.n/val.d<=(narrow?6:10);
+ const compressed=(!split&&val.d!==1)||val.n/val.d>(isBox?(narrow?3:5):(narrow?15:16));
+ const count=compressed?1:Math.ceil(val.n/val.d);
+ const step=isBox?77:21, w=(isBox?74:19)+step*(count-1)+(isBox?0:Math.floor((count-1)/5)*9);
+ let pieces='';
+ for(let i=0;i<count;i++){
+ const x=i*step+(isBox?1:2+Math.floor(i/5)*9);
+ if(split&&i===count-1){
+ const height=100*(val.n%val.d)/val.d;
+ let ticks='';
+ for(let j=1;j<val.d;j++)ticks+='<path d="M0 '+(100*j/val.d)+'h14" stroke="#1b437c" stroke-width="1.25"/>';
+ pieces+=`<g transform="translate(${x} 1)"><use href="#stick" opacity=".14"/><rect x="1" y="0" width="12" height="100" rx="4" stroke="#597798" stroke-width="1" stroke-dasharray="3 3" fill="none"/><svg width="14" height="${height}" overflow="hidden"><use href="#stick"/></svg>${ticks}</g>`;
+ continue;
+ }
+ const r=isBox?0:[-1.6,.7,-.4,1.3,-1.2][i%5];
+ pieces+=`<use href="#${type}" transform="translate(${x} ${isBox?1:[2,0,3,1,2][i%5]}) rotate(${r} ${isBox?36:7} 50)"/>`;
+ }
+ const factor=compressed?`<span class="count">${fmt(val)} ×</span>`:'';
+ const chunk=val.n<val.d?val:one;
+ const action=operationText(v.n<0?'+':'−',chunk,isBox?'a':'b').replace(/<[^>]+>/g,'');
+ const label=fmt(val)+(isBox?' mal x':' mal 1')+'. Auf beiden Seiten '+action;
+ return `<button class="pieces" data-part="${isBox?'a':'b'}" data-n="${v.n}" data-d="${v.d}" aria-label="${label}" title="${label}" ${solved?'disabled':''}>${factor}<svg viewBox="0 0 ${w} 105" style="width:${w/100}em;height:1.05em;filter:drop-shadow(1.3px 2.5px 1.4px #54321830)" aria-hidden="true">${pieces}</svg></button>`;
+}
+function side(a,b,narrow){
+ const sign=s=>`<span class="sign">${s}</span>`;
+ let html='';
+ if(a.n)html=(a.n<0?sign('−'):'')+group(a,true,narrow);
+ if(b.n)html+=(b.n<0?sign('−'):a.n?sign('+'):'')+group(b,false,narrow);
+ return '<div class="side">'+(html||sign('0'))+'</div>';
+}
+function draw(){
+ const [a,b,c,d]=current(),m=$('model'),width=m.clientWidth,narrow=width<530;
+ if(width<10)return;
+ m.classList.toggle('stacked',narrow&&!!c.n&&a.n>=0&&c.n>=0);
+ m.innerHTML=side(a,b,narrow)+'<span class="sign eq">=</span>'+side(c,d,narrow);
+ m.style.fontSize='100px';
+ const size=Array.from(m.children).reduce((n,el)=>n+el.getBoundingClientRect().width,0)+2*parseFloat(getComputedStyle(m).columnGap);
+ m.style.fontSize=Math.min(narrow?(c.n?77:100):123,100*(width-5)/size)+'px';
+ const hint=$('instruction');
+ if(!solved&&next(current()))hint.textContent=m.querySelector('[stroke-dasharray]')?'Beim geteilten Holz zählt nur der kräftig gefärbte Teil.':'Tippe auf Hölzer oder Schachteln, um sie wegzunehmen.';
+ const formula=$('equation');
+ formula.style.fontSize='';
+ const max=window.innerWidth>700 ? width-2*(Math.max($('task').offsetWidth,$('hint').offsetWidth)+12) : width*.98;
+ if(formula.scrollWidth>max)formula.style.fontSize=(parseFloat(getComputedStyle(formula).fontSize)*max/formula.scrollWidth)+'px';
+}
+function note(msg='',warn=false){
+ $('note').hidden=!msg;$('note').classList.toggle('warn',warn);$('note').innerHTML=msg;
+}
+function render(){
+ const e=current(),n=steps.length-1;
+ $('task').textContent='Aufgabe '+total+' · '+levels[level][0];
+ $('equation').innerHTML=equation(e);
+ $('model').classList.remove('arrive');
+ $('instruction').textContent=solved?'Richtig gelöst!':'Lies den Wert von x ab und prüfe deine Lösung.';
+ draw();
+ $('model').classList.add('arrive');
+ $('historyText').textContent='Rechenweg'+(n?' ('+n+')':'');
+ $('historyPanel').innerHTML=steps.map(({e},i)=>`<div class="step"><span class="math">${equation(e)}</span><small>${i<n?'| '+steps[i+1].text:''}</small></div>`).join('')+(n?'':'<p>Hier siehst du nach jedem Schritt, wie sich die Gleichung verändert.</p>');
+ for(const el of $('operation').elements)el.disabled=solved;
+ $('undo').disabled=$('reset').disabled=solved||!n;
+ $('value').disabled=$('checkBtn').disabled=solved;
+ $('hint').disabled=solved;
+ if(!solved)$('feedback').hidden=true;
+}
+function setOp(s){
+ op=s;
+ for(const btn of document.querySelectorAll('[data-op]'))btn.setAttribute('aria-pressed',String(btn.dataset.op===op));
+ const scale=s==='·'||s===':';
+ $('unit').parentElement.hidden=scale;
+ $('amount').parentElement.style.justifyContent='center';
+ $('amount').style.width=scale?'100%':'';
+ $('amount').parentElement.style.width=scale&&innerWidth>700?'150px':'';
+}
+function historyOpen(yes){
+ $('historyPanel').hidden=!yes;
+ $('history').setAttribute('aria-expanded',String(yes));
+ $('history').lastElementChild.style.transform=yes?'rotate(180deg)':'';
+}
+let fact=null,lastPair='';
+function pairKey(a,b){return Math.min(a,b)+'x'+Math.max(a,b)}
+function newFact(){
+ let a,b;
+ do{a=rand(1,10);b=rand(1,10)}while(pairKey(a,b)===lastPair);
+ lastPair=pairKey(a,b);
+ return {a,b,passed:false};
+}
+function showFact(){
+ $('mental').hidden=!solved;
+ $('formatHelp').hidden=solved;
+ $('formatHelp').textContent=level===3?'Gib eine negative ganze Zahl ein, z. B. −4.':'Gib eine ganze Zahl oder eine Dezimalzahl ein, z. B. −2 oder 0,5.';
+ if(!solved)return;
+ const {a,b,passed}=fact;
+ $('fact').textContent=a+' × '+b+' =';
+ $('mentalGuide').textContent=passed?'Die nächste Gleichung ist freigeschaltet.':'Löse die Malaufgabe für die nächste Gleichung.';
+ $('product').disabled=passed;
+ $('product').value=passed?String(a*b):'';
+ $('product').setAttribute('aria-invalid','false');
+ $('testFact').hidden=passed;
+ $('again').hidden=!passed;
+ $('mentalResult').hidden=!passed;
+ $('mentalResult').className=passed?'correct':'';
+ $('mentalResult').textContent=passed?'Richtig! '+a+' × '+b+' = '+(a*b):'';
+}
+function focusFact(){
+ $('product').focus({preventScroll:true});
+ $('mental').scrollIntoView({block:'center'});
+}
+$('mental').onsubmit=ev=>{
+ ev.preventDefault();
+ if(!solved||!fact||fact.passed)return;
+ const value=$('product').value.trim(),valid=/^[0-9]{1,3}$/.test(value);
+ if(!valid||Number(value)!==fact.a*fact.b){
+  $('mentalResult').hidden=false;
+  $('mentalResult').className='error';
+  $('mentalResult').textContent=valid?'Noch nicht ganz. Versuche es noch einmal.':'Gib eine ganze Zahl ein.';
+  $('product').setAttribute('aria-invalid','true');
+  $('product').focus();$('product').select();
+  return;
+ }
+ fact.passed=true;
+ showFact();
+ $('again').focus();
+};
+$('again').onclick=()=>{
+ if(!solved||!fact?.passed)return;
+ start();$('task').scrollIntoView({block:'center'});
+};
+function start(problem){
+ if(solved&&!fact?.passed){focusFact();return}
+ fact=null;
+ level=selected;
+ total++;
+ solved=false;
+ showFact();
+ const {e}=problem||generate(level);
+ recent.push(JSON.stringify(e));
+ if(recent.length>25)recent.shift();
+ steps=[{e}];
+ $('amount').value='1';$('unit').value='b';$('value').value='';
+ setOp('−');historyOpen(false);note();render();
+}
+function apply(operation,v,part){
+ if(solved)return;
+ if(level===3&&(!v||v.d!==1))return note('Rechne in der Profi-Stufe mit ganzen Zahlen.',true);
+ if(!v)return note('Gib eine Zahl ein, zum Beispiel 3, −2 oder 0,5.',true);
+ if(!v.n)return note(operation===':'?'Durch 0 kannst du nicht teilen.':operation==='·'?'Beim Multiplizieren mit 0 geht die Information über x verloren. Wähle eine andere Zahl.':'Mit 0 bleibt alles gleich. Wähle eine andere Zahl.',true);
+ if((operation==='·'||operation===':')&&eq(v,one))return note('Mit dem Faktor 1 bleibt die Gleichung gleich.',true);
+ if(Math.abs(v.n)>999||v.d>100)return note('Nutze kleinere Zahlen für dein Streichholzmodell.',true);
+ if(steps.length>=101)return note('Du hast schon 100 Schritte gemacht. Setze die Aufgabe zurück und probiere einen kürzeren Weg.',true);
+ const e=transform(current(),operation,v,part);
+ if(level===3&&e.some(t=>t.d!==1))return note('Bei dieser Division bleiben nicht alle Zahlen ganz. Wähle einen anderen Rechenschritt oder nutze den Tipp.',true);
+ if(!e.every(terminates))return note('Dabei entsteht eine periodische Dezimalzahl. Wähle einen anderen Rechenschritt oder nutze den Tipp.',true);
+ if(e.some(t=>Math.abs(t.n)>999||t.d>100||Math.abs(t.n/t.d)>100))return note('Das Ergebnis ist zu groß für das Modell. Rechne mit kleineren Zahlen oder gehe einen Schritt zurück.',true);
+ const text=operationText(operation,v,operation==='·'||operation===':'?'b':part);
+ steps.push({e,text});
+ render();
+ note('<b>'+text+'</b> auf beiden Seiten.'+(!next(e)?' Jetzt steht x allein.':''));
+}
+$('model').onclick=ev=>{
+ const btn=ev.target.closest('.pieces');if(!btn||solved)return;
+ const v=q(+btn.dataset.n,+btn.dataset.d),val=abs(v);
+ apply(v.n>0?'−':'+',val.n<val.d?val:one,btn.dataset.part);
+};
+$('levels').onclick=ev=>{
+ const btn=ev.target.closest('.level');if(!btn)return;
+ selected=+btn.dataset.level;
+ for(const el of $('levels').children)el.setAttribute('aria-pressed',String(el===btn));
+ $('new').setAttribute('aria-label','Gleichung erstellen · '+levels[selected][0]);
+};
+$('new').onclick=()=>start();
+$('history').onclick=()=>historyOpen($('historyPanel').hidden);
+$('operation').onsubmit=ev=>{
+ ev.preventDefault();apply(op,parse($('amount').value),$('unit').value);
+};
+for(const btn of document.querySelectorAll('[data-op]'))btn.onclick=()=>setOp(btn.dataset.op);
+$('undo').onclick=()=>{if(steps.length>1){steps.pop();render();note()}};
+$('reset').onclick=()=>{steps.length=1;$('value').value='';$('amount').value='1';$('unit').value='b';setOp('−');render();note()};
+$('amount').onfocus=()=> $('amount').select();
+$('value').oninput=()=>{$('feedback').hidden=true};
+function feedback(html,correct=false){
+ const el=$('feedback');el.hidden=false;el.classList.toggle('good',correct);el.innerHTML=html;
+ if(el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'nearest'});
+}
+$('answer').onsubmit=ev=>{
+ ev.preventDefault();
+ if(solved)return;
+ const guess=parse($('value').value);
+ if(level===3&&(!guess||guess.d!==1||guess.n>=0))return feedback('Bei Profi ist die Lösung eine negative ganze Zahl. Prüfe auch das Minuszeichen.');
+ if(!guess)return feedback('Gib eine Zahl ein, zum Beispiel −3 oder 0,5.');
+ const e=steps[0].e,[a,b,c,d]=e;
+ const l=add(mul(a,guess),b),r=add(mul(c,guess),d);
+ if(!eq(guess,solve(e))){
+ const example=[l,r].every(t=>Math.abs(t.n)<10000&&t.d<1000)?'Links ergibt sich '+fmt(l)+', rechts '+fmt(r)+'. ':'';
+ return feedback('<b>Noch nicht ganz.</b>'+example+'Prüfe deine Rechnung oder nutze den Tipp.');
+ }
+ solved=true;$('score').textContent=(++score)+' gelöst';render();note();
+ const x=fmt(guess),arg=guess.n<0||guess.d!==1?'('+x+')':x;
+ function subst(k,m){return (k.n?(eq(k,one)?'':fmt(k)+' · ')+arg:'')+(m.n?(k.n?(m.n>0?' + ':' − ')+fmt(abs(m)):fmt(m)):'')}
+ feedback(`<b>Richtig! x = ${x}</b>Probe in der Ausgangsgleichung<br>${subst(a,b)} = ${subst(c,d)}<br>${fmt(l)} = ${fmt(r)}`,true);
+ fact=fact||newFact();
+ showFact();
+ if(!ev.restoring)focusFact();
+};
+function modal(title,content){
+ $('modalTitle').textContent=title;$('modalBody').innerHTML=content;$('dialog').showModal();
+}
+$('close').onclick=$('ok').onclick=()=>$('dialog').close();
+$('help').onclick=()=>modal('So geht’s',`
+<p>Finde heraus, welche Zahl für <b>x</b> steht. Alle Schachteln einer Aufgabe haben denselben Wert. Ein einzelnes Streichholz zählt als 1.</p>
+<ol><li>Wähle die Schwierigkeit und tippe auf <b>Gleichung erstellen</b>. Die Stufe der aktuellen Aufgabe steht direkt über dem Modell.</li>
+<li>Tippe auf ein Holz oder eine Schachtel. Damit ziehst du auf <b>beiden Seiten</b> 1 oder x ab. Bei einem Minuszeichen davor addierst du stattdessen. ${level===3?'Achte auf das Vorzeichen der Hölzer.':'Ist der Betrag kleiner als 1, nimmst du genau diesen Betrag weg.'}</li>
+<li>Du kannst auch ein Rechenzeichen wählen und eine Zahl eingeben. Wähle beim Addieren und Subtrahieren „Hölzer“ für Zahlen oder „Schachteln“ für x. Mit <b>:</b> teilst du jeden Term auf beiden Seiten durch dieselbe Zahl.</li>
+<li>Wenn x allein steht, trage den Wert ein und tippe auf <b>Prüfen</b>. Unter <b>Rechenweg</b> findest du deine Schritte.</li>
+<li>Nach jeder gelösten Gleichung kommt eine Aufgabe aus dem kleinen Einmaleins. Sobald das Ergebnis stimmt, kannst du die nächste Gleichung starten.</li></ol>
+<p>${level===3?'In der Profi-Stufe ist x immer eine negative ganze Zahl. Bei der Division müssen alle Terme ganzzahlig bleiben.':'Bei geteilten Hölzern zählt nur der kräftig gefärbte Teil. Die Striche zeigen die gleich großen Abschnitte. Ein halb gefärbtes Holz zählt als 0,5.'} Eine Zahl vor einem Bild gibt an, wie oft es zählt. Negative Werte stehen für Schulden. Du kannst auch direkt eine Lösung eingeben.</p>`);
+$('hint').onclick=()=>{
+ const e=current(),step=next(e);
+ if(!step)return modal('x steht schon allein',`<p>Die rechte Seite ist der gesuchte Wert. Trage ihn unten bei „Deine Lösung“ ein und prüfe ihn.</p>`);
+ const [s,v,part]=step;
+ if(transform(e,s,v,part).some(t=>Math.abs(t.n)>999||t.d>100||Math.abs(t.n/t.d)>100))return modal('Einen Schritt zurück', '<p>Die Zahlen sind für das Modell zu groß geworden. Gehe mit dem Pfeil zurück oder setze die Aufgabe zurück.</p>');
+ let text;
+ if(part==='a')text='Bringe alle Schachteln nach links. Wie kannst du den Term mit x auf der rechten Seite aufheben?';
+ else if(s===':')text='Vor x steht der Faktor '+fmt(v)+'. Wie kannst du daraus eine 1 machen?';
+ else text='Links sollen nur Schachteln stehen. Wie kannst du die Zahl ohne x auf der linken Seite aufheben?';
+ const detail=s===':'?'Teile beide Seiten durch '+fmt(v)+'.':(s==='+'?'Addiere auf beiden Seiten ':'Subtrahiere auf beiden Seiten ')+term(v,part==='a')+'. Wähle dafür „'+(part==='a'?'Schachteln':'Hölzer')+'“.';
+ modal('Tipp zum nächsten Schritt','<p>'+text+'</p><details><summary style="cursor:pointer;color:var(--blue);font-weight:650">Rechenschritt anzeigen</summary><p>'+detail+'</p><button class="soft" id="prepare">Schritt vorbereiten</button></details>');
+ $('prepare').onclick=()=>{
+ setOp(s);$('amount').value=fmt(v);$('unit').value=part;$('dialog').close();
+ $('operation').querySelector('.soft').focus();
+ };
+};
+start({e:[q(2),q(3),q(0),q(11)]});
+let lastWidth=innerWidth;
+window.addEventListener('resize',()=>{if(lastWidth!==innerWidth){lastWidth=innerWidth;setOp(op);draw()}});
+document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
